@@ -3,13 +3,32 @@
 import { useEffect, useState } from "react";
 import "../App.css";
 
+interface AppResult {
+    thumbnail: string;
+    title: string;
+    author: string;
+    description: string;
+    rating: number;
+    reviews: number;
+    downloads: string;
+    content_rating?: {
+        text: string;
+    };
+    video: string;
+    images?: string[];
+    link: string;
+}
+interface SerpApiResponse {
+    app_highlight: AppResult;
+}
+
 function Preview() {
-    const [data, setData] = useState<any>(null);
+    // const [data, setData] = useState<any>(null);
+    const [data, setData] = useState<SerpApiResponse | null>(null);
+    // const API_KEY =
+    //     "4db3e128bc2792df1ed722761ce77cecf40dc3bf54260d7c2d9b172a0e596430";
 
-    const API_KEY =
-        "4db3e128bc2792df1ed722761ce77cecf40dc3bf54260d7c2d9b172a0e596430";
-
-    const ENDPOINT = "https://serpapi.com/search.json";
+    // const ENDPOINT = "https://serpapi.com/search.json";
 
     const params = {
         engine: "google_play_games",
@@ -19,32 +38,28 @@ function Preview() {
     };
 
     useEffect(() => {
-        const queryString = new URLSearchParams({
-            ...params,
-            api_key: API_KEY,
-        }).toString();
+        // const queryString = new URLSearchParams({
+        //     ...params,
+        //     api_key: API_KEY,
+        // }).toString();
 
-        const url = `${ENDPOINT}?${queryString}`;
+        // const url = `${ENDPOINT}?${queryString}`;
 
-        fetch("https://corsproxy.io/?" + encodeURIComponent(url))
+        // fetch("https://corsproxy.io/?" + encodeURIComponent(url))
+        const queryString = new URLSearchParams(params).toString();
+        fetch(`/api/search?${queryString}`)
             .then((res) => res.json())
-            .then((result) => {
+            .then((result: SerpApiResponse) => {
                 console.log(result);
                 setData(result);
             })
-            .catch((err) => {
-                console.error(err);
-                setData("error");
-            });
+            .catch((err) => console.error("Error", err))
     }, []);
 
     if (!data) {
         return <div className="loading">Loading...</div>;
     }
 
-    if (data === "error") {
-        return <div className="error">Failed to load data</div>;
-    }
 
     const app = data?.app_highlight;
 
